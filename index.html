@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Good/ Bad list for students</title>
+        <style>
+            body {
+                font-family: Arial, sans-serif;
+                margin: 20px;
+                background-color: #f4f4f9;
+            }
+            .screen {
+                max-width: 400px;
+                margin: 0 auto;
+                padding: 20px;
+                background: white;
+                border-radius: 8px;
+                box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            }
+            .hidden {
+                display: none;
+            }
+            .form-group {
+                margin-bottom: 15px;
+            }
+            label {
+                display: block;
+                margin-bottom: 5px;
+                font-weight: bold;
+            }
+            input,
+            select,
+            textarea {
+                width: 100%;
+                padding: 8px;
+                box-sizing: border-box;
+                border: 1px solid #ccc;
+                border-radius: 4px;
+            }
+            textarea {
+                height: 150px;
+                resize: none;
+            }
+            button {
+                width: 100%;
+                padding: 10px;
+                background-color: #007bff;
+                color: white;
+                border: none;
+                border-radius: 4px;
+                cursor: pointer;
+                margin-top: 10px;
+            }
+            button:hover {
+                background-color: #0056b3;
+            }
+            .output-box {
+                margin-top: 15px;
+                padding: 10px;
+                background: #e9ecef;
+                border-left: 4px solid #007bff;
+                font-weight: bold;
+            }
+        </style>
+    </head>
+    <body>
+        <!-- MAIN SCREEN -->
+        <div id="mainScreen" class="screen">
+            <h2>Student Tracker</h2>
+
+            <div class="form-group">
+                <label for="textNam1">Student Name:</label>
+                <input type="text" id="textNam1" placeholder="Enter name" />
+            </div>
+
+            <div class="form-group">
+                <label for="dropdown1">Status:</label>
+                <select id="dropdown1">
+                    <option value="Good">Good</option>
+                    <option value="Bad">Bad</option>
+                </select>
+            </div>
+
+            <button id="buttonGetInfo">Submit Info</button>
+
+            <div id="txtArrayOutput" class="output-box">
+                No status updates yet.
+            </div>
+
+            <button id="seeListBut" style="background-color: #28a745">
+                See Full List
+            </button>
+        </div>
+
+        <!-- OUTCOMES SCREEN -->
+        <div id="outComes" class="screen hidden">
+            <h2>Student Lists</h2>
+
+            <div class="form-group">
+                <textarea id="outComeList" readonly></textarea>
+            </div>
+
+            <button id="BackB" style="background-color: #6c757d">Back</button>
+        </div>
+
+        <script>
+            // Global variables to store student data
+            var userList = [];
+            var goodList = [];
+
+            // Helper functions to mimic App Lab UI controls
+            function getText(id) {
+                return document.getElementById(id).value;
+            }
+
+            function setText(id, text) {
+                var element = document.getElementById(id);
+                if (
+                    element.tagName === "TEXTAREA" ||
+                    element.tagName === "INPUT"
+                ) {
+                    element.value = text;
+                } else {
+                    element.innerText = text;
+                }
+            }
+
+            function setScreen(screenId) {
+                document.getElementById("mainScreen").classList.add("hidden");
+                document.getElementById("outComes").classList.add("hidden");
+                document.getElementById(screenId).classList.remove("hidden");
+            }
+
+            // 1. Input Logic
+            document
+                .getElementById("buttonGetInfo")
+                .addEventListener("click", function () {
+                    var nameInput = getText("textNam1");
+                    var status = getText("dropdown1");
+
+                    if (!nameInput.trim()) {
+                        alert("Please enter a student name!");
+                        return;
+                    }
+
+                    if (status == "Good") {
+                        goodList.push(nameInput);
+                        setText(
+                            "txtArrayOutput",
+                            nameInput + " is a good student!",
+                        );
+                    } else {
+                        userList.push(nameInput);
+                        if (userList.length >= 5) {
+                            setText(
+                                "txtArrayOutput",
+                                "The students have been sent to detention!",
+                            );
+                        } else {
+                            setText(
+                                "txtArrayOutput",
+                                "Bad List Count: " + userList.length + "/5",
+                            );
+                        }
+                    }
+                    setText("textNam1", "");
+                });
+
+            // 2. Navigation & Printing Logic
+            function printLists(goodArray, badArray) {
+                var output = "Your List:\n";
+
+                if (goodArray.length === 0 && badArray.length === 0) {
+                    output = "No students have been added yet!";
+                } else {
+                    for (var i = 0; i < goodArray.length; i++) {
+                        output += "- " + goodArray[i] + " (Good Student)\n";
+                    }
+                    for (var j = 0; j < badArray.length; j++) {
+                        output += "- " + badArray[j] + " (Bad Student)\n";
+                    }
+                }
+                setText("outComeList", output);
+            }
+
+            document
+                .getElementById("seeListBut")
+                .addEventListener("click", function () {
+                    setScreen("outComes");
+                    printLists(goodList, userList);
+                });
+
+            document
+                .getElementById("BackB")
+                .addEventListener("click", function () {
+                    setScreen("mainScreen");
+                });
+        </script>
+    </body>
+</html>
